@@ -4,10 +4,13 @@ import javax.swing.JFrame;
 public class GameWindow {
 private JFrame jframe;
 
-    public GameWindow (){
+    public GameWindow (GamePanel gamePanel){
         jframe = new JFrame();
 
         jframe.setSize(1080, 720);
+        jframe.add(gamePanel);
+        jframe.setLocationRelativeTo(null);
+        jframe.add(gamePanel);
         jframe.setVisible(true);
     }
 
