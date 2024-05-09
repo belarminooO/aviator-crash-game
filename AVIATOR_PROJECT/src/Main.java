@@ -1,9 +1,15 @@
+import javax.swing.*;
+
 public class Main {
 
     public static void main(String[] args) {
-        new game();
-        }
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                // Abrir o menu de login
+                LoginMenu loginMenu = new LoginMenu();
+                loginMenu.setVisible(true);
+            }
+        });
     }
-
-
-
+}

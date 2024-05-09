@@ -5,7 +5,7 @@ private JFrame jframe;
 
     public GameWindow (GamePanel gamePanel){
         jframe = new JFrame();
-        jframe.setSize(998, 951);
+        jframe.setSize(1080, 720);
         jframe.add(gamePanel);
         jframe.setLocationRelativeTo(null);
         jframe.add(gamePanel);
