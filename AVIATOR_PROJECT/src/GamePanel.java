@@ -9,13 +9,19 @@ import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.Random;
 
 public class GamePanel extends JPanel {
     private MouseInputs mouseinputs;
     private BufferedImage backgroundImage;
-    private JButton button;
+    private JButton betButton;
+    private JButton withdrawButton; // Novo botão para a retirada
     private JTextField betAmountField;
-    private int userBalance = (int) Usuario.getSaldo(); // Remova a inicialização do saldo aqui
+    private JLabel multiplierLabel;
+    private int userBalance = (int) Usuario.getSaldo();
+    private int betAmount;
+    private int multiplier = 1;
+    private boolean betPlaced = false;
 
     public GamePanel() {
         mouseinputs = new MouseInputs();
@@ -24,23 +30,54 @@ public class GamePanel extends JPanel {
 
         // Carregar imagem de fundo
         try {
-            backgroundImage = ImageIO.read(new File("C:\\Users\\user\\Desktop\\MOP\\TP3\\AVIATOR-PROJECT\\AVIATOR_PROJECT\\src\\res\\BackGround.jpg")); // Coloque o caminho da imagem de fundo
+            backgroundImage = ImageIO.read(new File("C:\\Users\\user\\Desktop\\MOP\\TP3\\AVIATOR-PROJECT\\AVIATOR_PROJECT\\src\\res\\BackGround.jpg"));
         } catch (IOException e) {
             e.printStackTrace();
         }
 
-        // Configurar botão
-        button = new JButton("Aposta");
-        button.addActionListener(new ActionListener() {
+        // Configurar botão para a aposta
+        betButton = new JButton("Aposta");
+        betButton.setBackground(Color.green);
+
+        betButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                // Obter a quantidade de aposta do campo de texto
-                String betAmountText = betAmountField.getText();
-                if (!betAmountText.isEmpty()) {
-                    int betAmount = Integer.parseInt(betAmountText);
-                    // Implemente aqui a lógica para processar a aposta
-                    // Você pode usar o valor de 'betAmount' para calcular o saldo restante
+                if (!betPlaced) {
+                    String betAmountText = betAmountField.getText();
+                    if (!betAmountText.isEmpty()) {
+                        betAmount = Integer.parseInt(betAmountText);
+                        betPlaced = true;
+                        betButton.setEnabled(false);
+                        withdrawButton.setEnabled(true); // Desabilitar o botão de retirada após a aposta
+                        new Thread(new Runnable() {
+                            @Override
+                            public void run() {
+                                try {
+                                    for (int i = 5; i >= 0; i--) {
+                                        Thread.sleep(1000);
+                                        if (i == 0) {
+                                            determineResult();
+                                        }
+                                    }
+                                } catch (InterruptedException ex) {
+                                    ex.printStackTrace();
+                                }
+                            }
+                        }).start();
+                    }
+                }
+            }
+        });
 
+        // Configurar botão para a retirada
+        withdrawButton = new JButton("Retirada");
+        withdrawButton.setBackground(Color.red);
+        withdrawButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                if (!betPlaced) {
+                    JOptionPane.showMessageDialog(GamePanel.this, "Você retirou sua aposta.");
+                    betAmountField.setText("");
                 }
             }
         });
@@ -49,13 +86,18 @@ public class GamePanel extends JPanel {
         betAmountField = new JTextField();
         betAmountField.setPreferredSize(new Dimension(100, 25));
 
+        // Configurar rótulo para o multiplicador
+        multiplierLabel = new JLabel("Multiplicador: " + multiplier);
+
         // Adicionar componentes ao painel
         setLayout(new BorderLayout());
         JPanel bottomPanel = new JPanel();
         bottomPanel.setLayout(new FlowLayout(FlowLayout.CENTER));
         bottomPanel.add(betAmountField);
-        bottomPanel.add(button);
+        bottomPanel.add(betButton);
+        bottomPanel.add(withdrawButton); // Adicionar o botão de retirada
         add(bottomPanel, BorderLayout.SOUTH);
+        add(multiplierLabel, BorderLayout.CENTER);
     }
 
     @Override
@@ -79,8 +121,28 @@ public class GamePanel extends JPanel {
         g.drawString("Saldo: $" + userBalance, getWidth() - 150, 50);
     }
 
+    private void determineResult() {
+        Random rand = new Random();
+        int maxMultiplier = rand.nextInt(10) + 1; // Valor aleatório entre 1 e 10
+        if (multiplier < maxMultiplier) {
+            multiplierLabel.setText("Multiplicador: " + maxMultiplier);
+            int winnings = betAmount * multiplier;
+            userBalance += winnings;
+            JOptionPane.showMessageDialog(GamePanel.this, "Parabéns! Você ganhou $" + winnings + "!");
+        } else {
+            JOptionPane.showMessageDialog(GamePanel.this, "Você perdeu! O multiplicador atingiu seu limite.");
+        }
+        betPlaced = false;
+        betButton.setEnabled(true);
+        withdrawButton.setEnabled(true); // Habilitar o botão de retirada após o resultado
+        multiplier = 1;
+        multiplierLabel.setText("Multiplicador: " + multiplier);
+    }
+
     @Override
     public Dimension getPreferredSize() {
-        return new Dimension(800, 600); // Define o tamanho preferido do painel
+        return new Dimension(800, 600);
     }
 }
+
+

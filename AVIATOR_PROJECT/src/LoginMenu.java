@@ -20,11 +20,22 @@ public class LoginMenu extends JFrame {
     public LoginMenu() {
         setTitle("Login Menu");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(400, 200);
+        setSize(468, 555);
         setLocationRelativeTo(null);
 
-        JPanel panel = new JPanel();
-        panel.setLayout(new GridLayout(4, 2));
+        JPanel panel = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                // Desenhar texto "Log in" no canto superior esquerdo
+                g.setColor(Color.BLACK);
+
+                g.setFont(new Font("Arial", Font.BOLD, 12));
+                g.drawString("Iniciar Sessão", 10, 10); // Posição do canto superior esquerdo
+            }
+        };
+
+        panel.setLayout(new GridLayout(8, 2));
 
         JLabel usernameLabel = new JLabel("Username:");
         usernameField = new JTextField();
@@ -42,11 +53,14 @@ public class LoginMenu extends JFrame {
         panel.add(phoneNumberField);
 
         JButton loginButton = new JButton("Login/CreateAccount");
+        loginButton.setBackground(Color.gray);
 
         JButton signinButton = new JButton("Sign in");
+        signinButton.setBackground(Color.gray);
 
         signinButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
+                dispose();
                 openSigninMenu();
             }
         });
@@ -83,6 +97,7 @@ public class LoginMenu extends JFrame {
         add(panel);
         setVisible(true);
     }
+
 
     private boolean isValidLogin(String username, String password, String phoneNumber) {
         // Aqui você pode adicionar a lógica para validar os dados de login.

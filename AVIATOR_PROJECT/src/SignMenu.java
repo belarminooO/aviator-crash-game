@@ -6,7 +6,7 @@ public class SignMenu extends JFrame {
     public SignMenu(){
         setTitle("Signin Menu");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(400, 200);
+        setSize(466, 794);
         setLocationRelativeTo(null);
 
         JPanel panel = new JPanel();
