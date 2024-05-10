@@ -84,7 +84,7 @@ public class LoginMenu extends JFrame {
 
                 // Verificar se os dados de login são válidos
                 if (isValidLogin(username, password, phoneNumber)) {
-                    // Se os dados forem válidos, abrir o menu principal
+                    // Se os dados forem válidos, abrir o menu principal.
                     dispose(); // Fechar o menu de login
                     openMainMenu();
                 } else {
