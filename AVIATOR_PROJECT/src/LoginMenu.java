@@ -41,7 +41,17 @@ public class LoginMenu extends JFrame {
         panel.add(phoneNumberLabel);
         panel.add(phoneNumberField);
 
-        JButton loginButton = new JButton("Login");
+        JButton loginButton = new JButton("Login/CreateAccount");
+
+        JButton signinButton = new JButton("Sign in");
+
+        signinButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                openSigninMenu();
+            }
+        });
+        panel.add(signinButton);
+
         loginButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -51,7 +61,7 @@ public class LoginMenu extends JFrame {
 
                 if (!username.isEmpty() && !password.isEmpty() && !phoneNumber.isEmpty()) {
                     // Se os campos estiverem preenchidos, criar um objeto Usuario
-                    Usuario usuario = new Usuario(username, password, phoneNumber);
+                    Usuario usuario = new Usuario(username, password, phoneNumber,150);
                     // Salvar os dados do usuário em um arquivo XML
                     salvarUsuarioEmXML(usuario);
                 } else {
@@ -88,6 +98,12 @@ public class LoginMenu extends JFrame {
         GameWindow gameWindow = new GameWindow(gamePanel); // Supondo que GameWindow seja a janela principal do jogo
     }
 
+    private void openSigninMenu() {
+        SignMenu signinMenu = new SignMenu();
+        signinMenu.setVisible(true);
+    }
+
+
     private void salvarUsuarioEmXML(Usuario usuario) {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
@@ -115,12 +131,6 @@ public class LoginMenu extends JFrame {
             phoneNumberElement.appendChild(doc.createTextNode(String.valueOf(usuario.getPhoneNumber())));
             usuarioElement.appendChild(phoneNumberElement);
 
-            // Escrever o conteúdo em um arquivo XML
-            TransformerFactory transformerFactory = TransformerFactory.newInstance();
-            Transformer transformer = transformerFactory.newTransformer();
-            DOMSource source = new DOMSource(doc);
-            StreamResult result = new StreamResult(new File("usuarios.xml"));
-            transformer.transform(source, result);
 
             System.out.println("Usuário salvo em XML com sucesso.");
         } catch (Exception e) {
