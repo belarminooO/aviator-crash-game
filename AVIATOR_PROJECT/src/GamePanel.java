@@ -1,4 +1,3 @@
-import Inputs.KeyboardInputs;
 import Inputs.MouseInputs;
 
 import javax.imageio.ImageIO;
@@ -10,23 +9,23 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 import java.util.Random;
+import java.util.Timer;
+import java.util.TimerTask;
 
 public class GamePanel extends JPanel {
-    private MouseInputs mouseinputs;
     private BufferedImage backgroundImage;
     private JButton betButton;
-    private JButton withdrawButton; // Novo botão para a retirada
+    private JButton withdrawButton;
     private JTextField betAmountField;
     private JLabel multiplierLabel;
     private int userBalance = (int) Usuario.getSaldo();
     private int betAmount;
-    private int multiplier = 1;
+    private float multiplier = 1.0f;
     private boolean betPlaced = false;
+    private Timer timer;
 
     public GamePanel() {
-        mouseinputs = new MouseInputs();
-        addKeyListener(new KeyboardInputs());
-        addMouseListener(mouseinputs);
+        addMouseListener(new MouseInputs());
 
         // Carregar imagem de fundo
         try {
@@ -49,21 +48,7 @@ public class GamePanel extends JPanel {
                         betPlaced = true;
                         betButton.setEnabled(false);
                         withdrawButton.setEnabled(true); // Desabilitar o botão de retirada após a aposta
-                        new Thread(new Runnable() {
-                            @Override
-                            public void run() {
-                                try {
-                                    for (int i = 5; i >= 0; i--) {
-                                        Thread.sleep(1000);
-                                        if (i == 0) {
-                                            determineResult();
-                                        }
-                                    }
-                                } catch (InterruptedException ex) {
-                                    ex.printStackTrace();
-                                }
-                            }
-                        }).start();
+                        startMultiplierTimer();
                     }
                 }
             }
@@ -72,12 +57,16 @@ public class GamePanel extends JPanel {
         // Configurar botão para a retirada
         withdrawButton = new JButton("Retirada");
         withdrawButton.setBackground(Color.red);
+        withdrawButton.setEnabled(false);
         withdrawButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 if (!betPlaced) {
                     JOptionPane.showMessageDialog(GamePanel.this, "Você retirou sua aposta.");
                     betAmountField.setText("");
+                } else {
+                    stopMultiplierTimer();
+                    determineResult();
                 }
             }
         });
@@ -88,6 +77,10 @@ public class GamePanel extends JPanel {
 
         // Configurar rótulo para o multiplicador
         multiplierLabel = new JLabel("Multiplicador: " + multiplier);
+        multiplierLabel.setFont(new Font("Arial", Font.BOLD, 32)); // Tamanho aumentado para 32
+        multiplierLabel.setHorizontalAlignment(JLabel.CENTER);
+        multiplierLabel.setVerticalAlignment(JLabel.CENTER);
+        multiplierLabel.setForeground(Color.green); // Cor alterada para branco
 
         // Adicionar componentes ao painel
         setLayout(new BorderLayout());
@@ -95,7 +88,7 @@ public class GamePanel extends JPanel {
         bottomPanel.setLayout(new FlowLayout(FlowLayout.CENTER));
         bottomPanel.add(betAmountField);
         bottomPanel.add(betButton);
-        bottomPanel.add(withdrawButton); // Adicionar o botão de retirada
+        bottomPanel.add(withdrawButton);
         add(bottomPanel, BorderLayout.SOUTH);
         add(multiplierLabel, BorderLayout.CENTER);
     }
@@ -115,27 +108,50 @@ public class GamePanel extends JPanel {
         FontMetrics metrics = g.getFontMetrics();
         int x = (getWidth() - metrics.stringWidth("Aviator")) / 2;
         int y = ((getHeight() - metrics.getHeight()) / 2) + metrics.getAscent();
-        g.drawString("Aviator", x, y);
+//        g.drawString("Aviator", x, y);
 
         // Desenhar saldo do usuário no canto superior direito
         g.drawString("Saldo: $" + userBalance, getWidth() - 150, 50);
     }
 
+    private void startMultiplierTimer() {
+        timer = new Timer();
+        timer.scheduleAtFixedRate(new TimerTask() {
+            @Override
+            public void run() {
+                if (multiplier < 10.0f) {
+                    multiplier += 0.1f;
+                    multiplier = Math.round(multiplier * 10.0f) / 10.0f;
+                    multiplierLabel.setText("Multiplicador: " + multiplier);
+                } else {
+                    stopMultiplierTimer();
+                    determineResult();
+                }
+            }
+        }, 0, 1000); // Aumentar o multiplicador a cada segundo
+    }
+
+    private void stopMultiplierTimer() {
+        if (timer != null) {
+            timer.cancel();
+            timer = null;
+        }
+    }
+
     private void determineResult() {
         Random rand = new Random();
-        int maxMultiplier = rand.nextInt(10) + 1; // Valor aleatório entre 1 e 10
+        float maxMultiplier = rand.nextFloat() * 10.0f; // Valor aleatório entre 0 e 10
         if (multiplier < maxMultiplier) {
-            multiplierLabel.setText("Multiplicador: " + maxMultiplier);
-            int winnings = betAmount * multiplier;
-            userBalance += winnings;
-            JOptionPane.showMessageDialog(GamePanel.this, "Parabéns! Você ganhou $" + winnings + "!");
+            float winnings = betAmount * multiplier;
+            userBalance += Math.round(winnings);
+            JOptionPane.showMessageDialog(GamePanel.this, "Parabéns! Você ganhou $" + Math.round(winnings) + "!");
         } else {
             JOptionPane.showMessageDialog(GamePanel.this, "Você perdeu! O multiplicador atingiu seu limite.");
         }
         betPlaced = false;
         betButton.setEnabled(true);
-        withdrawButton.setEnabled(true); // Habilitar o botão de retirada após o resultado
-        multiplier = 1;
+        withdrawButton.setEnabled(false);
+        multiplier = 1.0f;
         multiplierLabel.setText("Multiplicador: " + multiplier);
     }
 
@@ -144,5 +160,3 @@ public class GamePanel extends JPanel {
         return new Dimension(800, 600);
     }
 }
-
-
