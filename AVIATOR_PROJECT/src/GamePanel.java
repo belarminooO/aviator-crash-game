@@ -73,6 +73,19 @@ public class GamePanel extends JPanel {
             }
         });
 
+        JButton DepositButton = new JButton("Deposito");
+        DepositButton.setBackground(Color.gray);
+
+
+        DepositButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                DepositWindow depositWindow = new DepositWindow();
+                depositWindow.setVisible(true);
+            }
+        });
+
+
         // Configurar campo de entrada de texto para a quantidade de aposta
         betAmountField = new JTextField();
         betAmountField.setPreferredSize(new Dimension(100, 25));
@@ -89,14 +102,19 @@ public class GamePanel extends JPanel {
         JPanel bottomPanel = new JPanel();
         bottomPanel.setLayout(new FlowLayout(FlowLayout.CENTER));
 
+
         // adicao dos 2 botoes e do espaco de aposta ao bottomPanel
         bottomPanel.add(betAmountField);
         bottomPanel.add(betButton);
         bottomPanel.add(withdrawButton);
+        bottomPanel.add(DepositButton);
 
         add(bottomPanel, BorderLayout.SOUTH); // adicao do painel dos botoes ao do ao Gamepanel
         add(multiplierLabel, BorderLayout.CENTER);// adicao do label do texto ao GamePanel
     }
+
+
+
 
     @Override
     protected void paintComponent(Graphics g) {
@@ -154,6 +172,7 @@ public class GamePanel extends JPanel {
             userBalance += Math.round(winnings);
             //JOptionPane.showMessageDialog(GamePanel.this, "Parabéns! Você ganhou $" + Math.round(winnings) + "!");
         } else {
+
             userBalance -= betAmount;
             //JOptionPane.showMessageDialog(GamePanel.this, "Você perdeu! O multiplicador atingiu seu limite.");
         }
