@@ -47,7 +47,7 @@ public class GamePanel extends JPanel {
                         betAmount = Integer.parseInt(betAmountText);
                         betPlaced = true;
                         betButton.setEnabled(false);
-                        withdrawButton.setEnabled(true); // Desabilitar o botão de retirada após a aposta
+                        withdrawButton.setEnabled(true); // abilitar o botão de retirada após a aposta
                         startMultiplierTimer();
                     }
                 }
@@ -62,11 +62,13 @@ public class GamePanel extends JPanel {
             @Override
             public void actionPerformed(ActionEvent e) {
                 if (!betPlaced) {
-                    JOptionPane.showMessageDialog(GamePanel.this, "Você retirou sua aposta.");
+                    // se o botao for precionado e n tiver nenhuma aposta
+//                    JOptionPane.showMessageDialog(GamePanel.this, "Você retirou sua aposta.");
                     betAmountField.setText("");
                 } else {
-                    stopMultiplierTimer();
-                    determineResult();
+                    // se o botao for precionador e tiver uma posta
+                    stopMultiplierTimer();  // para o multiplicador
+                    determineResult(); // para saber se o utilizador ganhou ou perdeu ao clicar em retirada
                 }
             }
         });
@@ -76,8 +78,8 @@ public class GamePanel extends JPanel {
         betAmountField.setPreferredSize(new Dimension(100, 25));
 
         // Configurar rótulo para o multiplicador
-        multiplierLabel = new JLabel("Multiplicador: " + multiplier);
-        multiplierLabel.setFont(new Font("Arial", Font.BOLD, 32)); // Tamanho aumentado para 32
+        multiplierLabel = new JLabel("" + multiplier);
+        multiplierLabel.setFont(new Font("Arial", Font.BOLD, 64)); // Tamanho aumentado para 32
         multiplierLabel.setHorizontalAlignment(JLabel.CENTER);
         multiplierLabel.setVerticalAlignment(JLabel.CENTER);
         multiplierLabel.setForeground(Color.green); // Cor alterada para branco
@@ -86,18 +88,21 @@ public class GamePanel extends JPanel {
         setLayout(new BorderLayout());
         JPanel bottomPanel = new JPanel();
         bottomPanel.setLayout(new FlowLayout(FlowLayout.CENTER));
+
+        // adicao dos 2 botoes e do espaco de aposta ao bottomPanel
         bottomPanel.add(betAmountField);
         bottomPanel.add(betButton);
         bottomPanel.add(withdrawButton);
-        add(bottomPanel, BorderLayout.SOUTH);
-        add(multiplierLabel, BorderLayout.CENTER);
+
+        add(bottomPanel, BorderLayout.SOUTH); // adicao do painel dos botoes ao do ao Gamepanel
+        add(multiplierLabel, BorderLayout.CENTER);// adicao do label do texto ao GamePanel
     }
 
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
 
-        // Desenhar imagem de fundo
+        // verrifica se a imagem foi carregada, e depois pinta com as dimencoes da janela - GamePanel
         if (backgroundImage != null) {
             g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
         }
@@ -117,18 +122,21 @@ public class GamePanel extends JPanel {
     private void startMultiplierTimer() {
         timer = new Timer();
         timer.scheduleAtFixedRate(new TimerTask() {
+            //usado para agendar a tarefa com um intervalo de tempo fixo entre as execuções. No caso, a tarefa será executada a cada 500 milissegundos
             @Override
+            //método run() da classe TimerTask, que será executado sempre que a tarefa for agendada para ser executada.
             public void run() {
                 if (multiplier < 10.0f) {
                     multiplier += 0.1f;
                     multiplier = Math.round(multiplier * 10.0f) / 10.0f;
-                    multiplierLabel.setText("Multiplicador: " + multiplier);
+                    multiplierLabel.setText("" + multiplier);
                 } else {
                     stopMultiplierTimer();
                     determineResult();
+                    userBalance -= betAmount;
                 }
             }
-        }, 0, 1000); // Aumentar o multiplicador a cada segundo
+        }, 0, 500); // Aumentar o multiplicador a cada segundo
     }
 
     private void stopMultiplierTimer() {
@@ -144,19 +152,16 @@ public class GamePanel extends JPanel {
         if (multiplier < maxMultiplier) {
             float winnings = betAmount * multiplier;
             userBalance += Math.round(winnings);
-            JOptionPane.showMessageDialog(GamePanel.this, "Parabéns! Você ganhou $" + Math.round(winnings) + "!");
+            //JOptionPane.showMessageDialog(GamePanel.this, "Parabéns! Você ganhou $" + Math.round(winnings) + "!");
         } else {
-            JOptionPane.showMessageDialog(GamePanel.this, "Você perdeu! O multiplicador atingiu seu limite.");
+            userBalance -= betAmount;
+            //JOptionPane.showMessageDialog(GamePanel.this, "Você perdeu! O multiplicador atingiu seu limite.");
         }
         betPlaced = false;
         betButton.setEnabled(true);
         withdrawButton.setEnabled(false);
         multiplier = 1.0f;
-        multiplierLabel.setText("Multiplicador: " + multiplier);
+        multiplierLabel.setText("" + multiplier);
     }
 
-    @Override
-    public Dimension getPreferredSize() {
-        return new Dimension(800, 600);
-    }
 }
