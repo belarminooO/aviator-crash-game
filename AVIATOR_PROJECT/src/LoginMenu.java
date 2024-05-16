@@ -1,16 +1,14 @@
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
+
 import javax.swing.*;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.transform.Transformer;
-import javax.xml.transform.TransformerFactory;
-import javax.xml.transform.dom.DOMSource;
-import javax.xml.transform.stream.StreamResult;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
 
 public class LoginMenu extends JFrame {
     private JTextField usernameField;
@@ -29,42 +27,41 @@ public class LoginMenu extends JFrame {
                 super.paintComponent(g);
                 // Desenhar texto "Log in" no canto superior esquerdo
                 g.setColor(Color.BLACK);
-
                 g.setFont(new Font("Arial", Font.BOLD, 12));
                 g.drawString("Iniciar Sessão", 10, 10); // Posição do canto superior esquerdo
             }
         };
 
-        panel.setLayout(new GridLayout(8, 2));
+        panel.setLayout(new GridLayout(4, 2)); // Layout de grade para campos de texto e botões
 
-        JLabel usernameLabel = new JLabel("Username:");
+        // Labels
+        JLabel usernameLabel = new JLabel("Name:");
+        JLabel phoneNumberLabel = new JLabel("Phone Number:");
+        JLabel passwordLabel = new JLabel("Password:");
+
+        // Text Fields
         usernameField = new JTextField();
+        phoneNumberField = new JTextField();
+        passwordField = new JPasswordField();
+
         panel.add(usernameLabel);
         panel.add(usernameField);
-
-        JLabel passwordLabel = new JLabel("Password:");
-        passwordField = new JPasswordField();
+        panel.add(phoneNumberLabel);
+        panel.add(phoneNumberField);
         panel.add(passwordLabel);
         panel.add(passwordField);
 
-        JLabel phoneNumberLabel = new JLabel("Phone Number:");
-        phoneNumberField = new JTextField();
-        panel.add(phoneNumberLabel);
-        panel.add(phoneNumberField);
-
-        JButton loginButton = new JButton("Login/CreateAccount");
+        // Buttons
+        JButton loginButton = new JButton("Login");
         loginButton.setBackground(Color.gray);
-
-        JButton signinButton = new JButton("Sign in");
+        JButton signinButton = new JButton("signin");
         signinButton.setBackground(Color.gray);
 
-        signinButton.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                dispose();
-                openSigninMenu();
-            }
-        });
+        panel.add(loginButton);
         panel.add(signinButton);
+
+        add(panel);
+        setVisible(true);
 
         loginButton.addActionListener(new ActionListener() {
             @Override
@@ -73,96 +70,64 @@ public class LoginMenu extends JFrame {
                 String password = new String(passwordField.getPassword());
                 String phoneNumber = phoneNumberField.getText();
 
-                if (!username.isEmpty() && !password.isEmpty() && !phoneNumber.isEmpty()) {
-                    // Se os campos estiverem preenchidos, criar um objeto Usuario
-                    Usuario usuario = new Usuario(username, password, phoneNumber,150);
-                    // Salvar os dados do usuário em um arquivo XML
-                    salvarUsuarioEmXML(usuario);
-                } else {
-                    JOptionPane.showMessageDialog(LoginMenu.this, "Por favor, preencha todos os campos.");
-                }
-
-                // Verificar se os dados de login são válidos
                 if (isValidLogin(username, password, phoneNumber)) {
-                    // Se os dados forem válidos, abrir o menu principal.0
-                    dispose(); // Fechar o menu de login
                     openMainMenu();
+                    dispose();
                 } else {
-                    JOptionPane.showMessageDialog(LoginMenu.this, "Dados de login inválidos. Por favor, tente novamente.");
+                    JOptionPane.showMessageDialog(LoginMenu.this, "Login ou senha incorretos.");
+                    usernameField.setText("");
+                    passwordField.setText("");
+                    phoneNumberField.setText("");
                 }
             }
         });
-        panel.add(loginButton);
 
-        add(panel);
-        setVisible(true);
+        signinButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                dispose(); // Fecha a janela de login
+                SignMenu signMenu = new SignMenu();
+                signMenu.setVisible(true);
+            }
+        });
     }
 
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new LoginMenu());
+    }
 
     private boolean isValidLogin(String username, String password, String phoneNumber) {
-        // Aqui você pode adicionar a lógica para validar os dados de login.
-        // Por exemplo, verificar se o nome de usuário e a senha correspondem a um usuário existente no sistema.
-        // Por simplicidade, vamos apenas verificar se todos os campos estão preenchidos.
+        try {
+            File file = new File("usuarios.xml");
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
+            Document doc = dBuilder.parse(file);
+            doc.getDocumentElement().normalize();
 
-        return !username.isEmpty() && !password.isEmpty() && !phoneNumber.isEmpty();
+            NodeList nodeList = doc.getElementsByTagName("usuario");
+
+            for (int i = 0; i < nodeList.getLength(); i++) {
+                Element usuarioElement = (Element) nodeList.item(i);
+
+                String storedUsername = usuarioElement.getElementsByTagName("username").item(0).getTextContent();
+                String storedPassword = usuarioElement.getElementsByTagName("password").item(0).getTextContent();
+                String storedPhoneNumber = usuarioElement.getElementsByTagName("phoneNumber").item(0).getTextContent();
+
+                if (storedUsername.equals(username) && storedPassword.equals(password) && storedPhoneNumber.equals(phoneNumber)) {
+                    return true;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(LoginMenu.this, "Erro ao verificar login.");
+        }
+
+        return false;
     }
 
     private void openMainMenu() {
-        // Aqui você pode abrir o menu principal da sua aplicação
+        // Abre o menu principal da aplicação
         GamePanel gamePanel = new GamePanel();
         GameWindow gameWindow = new GameWindow(gamePanel); // Supondo que GameWindow seja a janela principal do jogo
-    }
-
-    private void openSigninMenu() {
-        SignMenu signinMenu = new SignMenu();
-
-        
-    }
-
-
-    private void salvarUsuarioEmXML(Usuario usuario) {
-        try {
-            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
-            Document doc = dBuilder.newDocument();
-
-            // Elemento raiz
-            Element rootElement = doc.createElement("usuarios");
-            doc.appendChild(rootElement);
-
-            // Elemento usuário
-            Element usuarioElement = doc.createElement("usuario");
-            rootElement.appendChild(usuarioElement);
-
-            // Adicionando os atributos do usuário como elementos filhos
-            Element usernameElement = doc.createElement("username");
-            usernameElement.appendChild(doc.createTextNode(usuario.getUsername()));
-            usuarioElement.appendChild(usernameElement);
-
-            Element passwordElement = doc.createElement("password");
-            passwordElement.appendChild(doc.createTextNode(usuario.getPassword()));
-            usuarioElement.appendChild(passwordElement);
-
-            Element phoneNumberElement = doc.createElement("phoneNumber");
-            phoneNumberElement.appendChild(doc.createTextNode(String.valueOf(usuario.getPhoneNumber())));
-            usuarioElement.appendChild(phoneNumberElement);
-
-
-            System.out.println("Usuário salvo em XML com sucesso.");
-        } catch (Exception e) {
-            e.printStackTrace();
-            JOptionPane.showMessageDialog(LoginMenu.this, "Erro ao salvar usuário em XML.");
-        }
-    }
-
-
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                new LoginMenu();
-            }
-        });
     }
 }

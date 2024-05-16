@@ -86,7 +86,7 @@ public class GamePanel extends JPanel {
         depositButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                DepositWindow depositWindow = new DepositWindow();
+                DepositWindow depositWindow = new DepositWindow(GamePanel.this);
                 depositWindow.setVisible(true);
             }
         });
@@ -159,6 +159,11 @@ public class GamePanel extends JPanel {
                 }
             }
         }, 0, 500); // Aumentar o multiplicador a cada 500 milissegundos
+    }
+
+    public void updateUserBalance(int newBalance) {
+        this.userBalance = newBalance;
+        repaint();
     }
 
     private void stopMultiplierTimer() {
