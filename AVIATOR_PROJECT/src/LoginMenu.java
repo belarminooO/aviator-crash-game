@@ -115,7 +115,8 @@ public class LoginMenu extends JFrame {
 
     private void openSigninMenu() {
         SignMenu signinMenu = new SignMenu();
-        signinMenu.setVisible(true);
+
+        
     }
 
 
