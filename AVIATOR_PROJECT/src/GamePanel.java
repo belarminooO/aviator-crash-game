@@ -1,7 +1,6 @@
-import Inputs.MouseInputs;
-
 import javax.imageio.ImageIO;
 import javax.swing.*;
+import javax.sound.sampled.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -11,18 +10,22 @@ import java.io.IOException;
 import java.util.Random;
 import java.util.Timer;
 import java.util.TimerTask;
-
-import javax.sound.sampled.AudioInputStream;
-import javax.sound.sampled.AudioSystem;
-import javax.sound.sampled.Clip;
-import javax.sound.sampled.LineUnavailableException;
-import javax.sound.sampled.UnsupportedAudioFileException;
-
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.OutputKeys;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
 
 public class GamePanel extends JPanel {
     private BufferedImage backgroundImage;
     private JButton betButton;
     private JButton withdrawButton;
+    private JButton SaqueButton;
     private boolean withdrawButtonPressed;
     private JTextField betAmountField;
     private JLabel multiplierLabel;
@@ -33,8 +36,6 @@ public class GamePanel extends JPanel {
     private Timer timer;
 
     public GamePanel() {
-        addMouseListener(new MouseInputs());
-
         // Carregar imagem de fundo
         try {
             backgroundImage = ImageIO.read(new File("C:\\Users\\user\\Desktop\\MOP\\TP3\\AVIATOR-PROJECT\\AVIATOR_PROJECT\\src\\res\\BackGround.jpg"));
@@ -45,7 +46,6 @@ public class GamePanel extends JPanel {
         // Configurar botão para a aposta
         betButton = new JButton("Aposta");
         betButton.setBackground(Color.green);
-
         betButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -55,6 +55,8 @@ public class GamePanel extends JPanel {
                         betAmount = Integer.parseInt(betAmountText);
                         if (betAmount <= userBalance) {
                             betPlaced = true;
+                            userBalance -= betAmount; // Atualizar saldo
+                            updateUserBalanceInXML(userBalance); // Salvar no XML
                             betButton.setEnabled(false);
                             withdrawButton.setEnabled(true); // Habilitar o botão de retirada após a aposta
                             withdrawButtonPressed = false;
@@ -66,6 +68,19 @@ public class GamePanel extends JPanel {
                 }
             }
         });
+
+
+
+        SaqueButton = new JButton("Saque");
+        SaqueButton.setBackground(Color.red);
+        SaqueButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                WithdrawWindow withdrawWindow = new WithdrawWindow(GamePanel.this);
+                withdrawWindow.setVisible(true);
+            }
+        });
+
 
         // Configurar botão para a retirada
         withdrawButton = new JButton("Retirada");
@@ -112,6 +127,7 @@ public class GamePanel extends JPanel {
         bottomPanel.add(betButton);
         bottomPanel.add(withdrawButton);
         bottomPanel.add(depositButton);
+        bottomPanel.add(SaqueButton);
 
         add(bottomPanel, BorderLayout.SOUTH); // Adição do painel dos botões ao GamePanel
         add(multiplierLabel, BorderLayout.CENTER); // Adição do label do texto ao GamePanel
@@ -142,7 +158,6 @@ public class GamePanel extends JPanel {
 
             @Override
             public void run() {
-
                 if (!withdrawButtonPressed) {
                     multiplier += 0.1f;
                     multiplier = Math.round(multiplier * 10.0f) / 10.0f;
@@ -153,8 +168,8 @@ public class GamePanel extends JPanel {
                         stopMultiplierTimer();
                         userBalance -= betAmount;
                         playSound("C:\\Users\\user\\Desktop\\MOP\\TP3\\AVIATOR-PROJECT\\AVIATOR_PROJECT\\src\\Audio\\vootwo.wav");
+                        updateUserBalanceInXML(userBalance); // Atualizar saldo no XML
                         resetGame();
-
                     }
                 }
             }
@@ -178,6 +193,7 @@ public class GamePanel extends JPanel {
         if (withdrawButtonPressed && betPlaced) {
             float winnings = betAmount * multiplier;
             userBalance += Math.round(winnings);
+            updateUserBalanceInXML(userBalance); // Atualizar saldo no XML
             resetGame();
         }
     }
@@ -194,7 +210,6 @@ public class GamePanel extends JPanel {
                 betButton.setEnabled(true);
             }
         }, 2000); // 2000 milissegundos = 2 segundos
-
     }
 
     private void playSound(String soundFile) {
@@ -209,4 +224,34 @@ public class GamePanel extends JPanel {
         }
     }
 
+    private void updateUserBalanceInXML(int newBalance) {
+        try {
+            File file = new File("usuarios.xml");
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document doc = builder.parse(file);
+
+            NodeList nodeList = doc.getElementsByTagName("usuario");
+            for (int i = 0; i < nodeList.getLength(); i++) {
+                Element usuarioElement = (Element) nodeList.item(i);
+                String userPhoneNumber = usuarioElement.getElementsByTagName("phoneNumber").item(0).getTextContent();
+                if (userPhoneNumber.equals(String.valueOf(Usuario.getPhoneNumber()))) {
+                    usuarioElement.getElementsByTagName("saldo").item(0).setTextContent(String.valueOf(newBalance));
+
+                    // Salvar as alterações de volta no arquivo XML
+                    TransformerFactory transformerFactory = TransformerFactory.newInstance();
+                    Transformer transformer = transformerFactory.newTransformer();
+                    transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+                    DOMSource source = new DOMSource(doc);
+                    StreamResult result = new StreamResult(file);
+                    transformer.transform(source, result);
+
+                    break;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(this, "Erro ao atualizar saldo no XML.");
+        }
+    }
 }

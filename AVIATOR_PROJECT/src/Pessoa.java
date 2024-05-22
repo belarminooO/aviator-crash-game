@@ -1,5 +1,5 @@
 public abstract class Pessoa {
-    private int phoneNumber;
+    private static int phoneNumber;
     private String username;
     private String password;
 
@@ -9,7 +9,7 @@ public abstract class Pessoa {
         this.phoneNumber = phoneNumber;
     }
 
-    public int getPhoneNumber() {
+    public static int getPhoneNumber() {
         return phoneNumber;
     }
 

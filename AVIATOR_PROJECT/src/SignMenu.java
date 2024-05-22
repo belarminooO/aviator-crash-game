@@ -15,7 +15,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
 
-public class SignMenu extends JFrame {
+public class SignMenu extends JFrame implements AccountOperations{
 
     public SignMenu() {
         setTitle("Signin Menu");
@@ -172,6 +172,7 @@ public class SignMenu extends JFrame {
 
 
         // Restante do código...
+
 
         public static int depositAmount(String phoneNumber, double amount) {
             try {

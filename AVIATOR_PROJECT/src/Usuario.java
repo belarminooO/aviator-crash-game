@@ -1,4 +1,4 @@
-public class Usuario extends Pessoa {
+public class Usuario extends Pessoa{
     private static double saldo;
 
     public Usuario(String username, String password, String phoneNumber, double saldo) {

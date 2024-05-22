@@ -3,7 +3,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
-public class DepositWindow extends JFrame {
+public class DepositWindow extends JFrame implements AccountOperations {
     private JTextField phoneNumberField;
     private JTextField amountField;
     private GamePanel gamePanel;

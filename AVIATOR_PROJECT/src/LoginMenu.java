@@ -74,13 +74,15 @@ public class LoginMenu extends JFrame {
                     openMainMenu();
                     dispose();
                 } else {
-                    JOptionPane.showMessageDialog(LoginMenu.this, "Login ou senha incorretos.");
+                    JOptionPane.showMessageDialog(LoginMenu.this, "conta nao existente");
                     usernameField.setText("");
                     passwordField.setText("");
                     phoneNumberField.setText("");
                 }
             }
         });
+
+
 
         signinButton.addActionListener(new ActionListener() {
             @Override
