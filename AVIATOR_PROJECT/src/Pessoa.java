@@ -1,3 +1,7 @@
+/**
+ * Author - Belarmino Sacate
+ */
+
 public abstract class Pessoa {
     private static int phoneNumber;
     private String username;

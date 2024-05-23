@@ -1,3 +1,7 @@
+/**
+ * Author - Belarmino Sacate
+ */
+
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.sound.sampled.*;

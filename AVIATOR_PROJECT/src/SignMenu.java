@@ -1,3 +1,7 @@
+/**
+ * Author - Belarmino Sacate
+ */
+
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -100,9 +104,9 @@ public class SignMenu extends JFrame implements AccountOperations{
         });
     }
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new SignMenu());
-    }
+//    public static void main(String[] args) {
+//        SwingUtilities.invokeLater(() -> new SignMenu());
+//    }
 
     private boolean isValidLogin(String username, String password, String phoneNumber, String confirmPassword) {
         return !username.isEmpty() && !password.isEmpty() && !phoneNumber.isEmpty() && password.equals(confirmPassword);

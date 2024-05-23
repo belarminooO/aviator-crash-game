@@ -1,3 +1,7 @@
+/**
+ * Author - Belarmino Sacate
+ */
+
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
@@ -70,7 +74,7 @@ public class WithdrawWindow extends JFrame implements AccountOperations {
         });
     }
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new WithdrawWindow(null));
-    }
+//    public static void main(String[] args) {
+//        SwingUtilities.invokeLater(() -> new WithdrawWindow(null));
+//    }
 }

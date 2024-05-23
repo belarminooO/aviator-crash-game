@@ -1,3 +1,7 @@
+/**
+ * Author - Belarmino Sacate
+ */
+
 import javax.swing.JFrame;
 
 public class GameWindow {

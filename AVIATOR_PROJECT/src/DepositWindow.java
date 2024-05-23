@@ -1,14 +1,29 @@
+/**
+ * Author - Belarmino Sacate
+ */
+
+
+/**
+ * importes para trabalhar com swing
+ */
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 public class DepositWindow extends JFrame implements AccountOperations {
+
+    /**
+     * declaracao de variaveis
+     */
     private JTextField phoneNumberField;
     private JTextField amountField;
     private GamePanel gamePanel;
 
     public DepositWindow(GamePanel gamePanel) {
+        /**
+         *criacao da janela de deposito
+         */
         this.gamePanel = gamePanel;
         setTitle("Deposit Menu");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -69,7 +84,7 @@ public class DepositWindow extends JFrame implements AccountOperations {
         });
     }
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new DepositWindow(null)); // Passa null por enquanto
-    }
+//    public static void main(String[] args) {
+//        SwingUtilities.invokeLater(() -> new DepositWindow(null)); // Passa null por enquanto
+//    }
 }
