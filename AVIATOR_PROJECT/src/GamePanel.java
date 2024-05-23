@@ -29,7 +29,7 @@ public class GamePanel extends JPanel {
     private boolean withdrawButtonPressed;
     private JTextField betAmountField;
     private JLabel multiplierLabel;
-    private int userBalance = (int) Usuario.getSaldo();
+    private int userBalance;
     private int betAmount;
     private float multiplier = 1.0f;
     private boolean betPlaced = false;
@@ -177,6 +177,8 @@ public class GamePanel extends JPanel {
     }
 
     public void updateUserBalance(int newBalance) {
+//        this.userBalance = balance;
+
         this.userBalance = newBalance;
         repaint();
     }

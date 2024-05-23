@@ -1,8 +1,5 @@
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.NodeList;
-
 import javax.swing.*;
+import org.w3c.dom.*;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.awt.*;
@@ -21,25 +18,13 @@ public class LoginMenu extends JFrame {
         setSize(468, 555);
         setLocationRelativeTo(null);
 
-        JPanel panel = new JPanel() {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                // Desenhar texto "Log in" no canto superior esquerdo
-                g.setColor(Color.BLACK);
-                g.setFont(new Font("Arial", Font.BOLD, 12));
-                g.drawString("Iniciar Sessão", 10, 10); // Posição do canto superior esquerdo
-            }
-        };
+        JPanel panel = new JPanel();
+        panel.setLayout(new GridLayout(4, 2));
 
-        panel.setLayout(new GridLayout(4, 2)); // Layout de grade para campos de texto e botões
-
-        // Labels
         JLabel usernameLabel = new JLabel("Name:");
         JLabel phoneNumberLabel = new JLabel("Phone Number:");
         JLabel passwordLabel = new JLabel("Password:");
 
-        // Text Fields
         usernameField = new JTextField();
         phoneNumberField = new JTextField();
         passwordField = new JPasswordField();
@@ -51,15 +36,13 @@ public class LoginMenu extends JFrame {
         panel.add(passwordLabel);
         panel.add(passwordField);
 
-        // Buttons
         JButton loginButton = new JButton("Login");
         loginButton.setBackground(Color.gray);
-        JButton signinButton = new JButton("signin");
+        JButton signinButton = new JButton("Sign In");
         signinButton.setBackground(Color.gray);
 
         panel.add(loginButton);
         panel.add(signinButton);
-
         add(panel);
         setVisible(true);
 
@@ -71,18 +54,22 @@ public class LoginMenu extends JFrame {
                 String phoneNumber = phoneNumberField.getText();
 
                 if (isValidLogin(username, password, phoneNumber)) {
-                    openMainMenu();
-                    dispose();
+                    double saldo = Usuario.getSaldoFromXML(phoneNumber);
+                    if (saldo >= 0) {
+                        Usuario usuario = new Usuario(username, password, phoneNumber, saldo);
+                        openMainMenu(usuario);
+                        dispose();
+                    } else {
+                        JOptionPane.showMessageDialog(LoginMenu.this, "Erro ao buscar saldo do usuário.");
+                    }
                 } else {
-                    JOptionPane.showMessageDialog(LoginMenu.this, "conta nao existente");
+                    JOptionPane.showMessageDialog(LoginMenu.this, "Conta não existente");
                     usernameField.setText("");
                     passwordField.setText("");
                     phoneNumberField.setText("");
                 }
             }
         });
-
-
 
         signinButton.addActionListener(new ActionListener() {
             @Override
@@ -105,16 +92,12 @@ public class LoginMenu extends JFrame {
             DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
             Document doc = dBuilder.parse(file);
             doc.getDocumentElement().normalize();
-
             NodeList nodeList = doc.getElementsByTagName("usuario");
-
             for (int i = 0; i < nodeList.getLength(); i++) {
                 Element usuarioElement = (Element) nodeList.item(i);
-
                 String storedUsername = usuarioElement.getElementsByTagName("username").item(0).getTextContent();
                 String storedPassword = usuarioElement.getElementsByTagName("password").item(0).getTextContent();
                 String storedPhoneNumber = usuarioElement.getElementsByTagName("phoneNumber").item(0).getTextContent();
-
                 if (storedUsername.equals(username) && storedPassword.equals(password) && storedPhoneNumber.equals(phoneNumber)) {
                     return true;
                 }
@@ -123,13 +106,13 @@ public class LoginMenu extends JFrame {
             e.printStackTrace();
             JOptionPane.showMessageDialog(LoginMenu.this, "Erro ao verificar login.");
         }
-
         return false;
     }
 
-    private void openMainMenu() {
-        // Abre o menu principal da aplicação
+    private void openMainMenu(Usuario usuario) {
+        // Abre o menu principal da aplicação e passa o usuário logado
         GamePanel gamePanel = new GamePanel();
-        GameWindow gameWindow = new GameWindow(gamePanel); // Supondo que GameWindow seja a janela principal do jogo
+        gamePanel.updateUserBalance((int) usuario.getSaldo());
+        GameWindow gameWindow = new GameWindow(gamePanel);
     }
 }

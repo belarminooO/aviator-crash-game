@@ -18,18 +18,18 @@ public class game implements Runnable{
 
     @Override
     public void run() {
-            double timePerFrame = 1000000000.0/FPS_SET;
-            long lastFrame = System.nanoTime();
-            long now = System.nanoTime();
-            while(true){
+        double timePerFrame = 1000000000.0/FPS_SET;
+        long lastFrame = System.nanoTime();
+        long now = System.nanoTime();
+        while(true){
 
-                now = System.nanoTime();
-                if (now - lastFrame >= timePerFrame) {
+            now = System.nanoTime();
+            if (now - lastFrame >= timePerFrame) {
 
-                    gamePanel.repaint();
-                    lastFrame = now;
-                }
+                gamePanel.repaint();
+                lastFrame = now;
             }
+        }
 
     }
 }

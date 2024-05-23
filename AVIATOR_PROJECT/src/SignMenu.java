@@ -171,46 +171,44 @@ public class SignMenu extends JFrame implements AccountOperations{
     }
 
 
-        // Restante do código...
+    // Restante do código...
 
 
-        public static int depositAmount(String phoneNumber, double amount) {
-            try {
-                File file = new File("usuarios.xml");
-                DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-                DocumentBuilder builder = factory.newDocumentBuilder();
-                Document doc = builder.parse(file);
+    public static int depositAmount(String phoneNumber, double amount) {
+        try {
+            File file = new File("usuarios.xml");
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document doc = builder.parse(file);
 
-                NodeList nodeList = doc.getElementsByTagName("usuario");
-                for (int i = 0; i < nodeList.getLength(); i++) {
-                    Element usuarioElement = (Element) nodeList.item(i);
-                    String userPhoneNumber = usuarioElement.getElementsByTagName("phoneNumber").item(0).getTextContent();
-                    if (userPhoneNumber.equals(phoneNumber)) {
-                        double currentBalance = Double.parseDouble(usuarioElement.getElementsByTagName("saldo").item(0).getTextContent());
-                        double newBalance = currentBalance + amount;
-                        usuarioElement.getElementsByTagName("saldo").item(0).setTextContent(String.valueOf(newBalance));
+            NodeList nodeList = doc.getElementsByTagName("usuario");
+            for (int i = 0; i < nodeList.getLength(); i++) {
+                Element usuarioElement = (Element) nodeList.item(i);
+                String userPhoneNumber = usuarioElement.getElementsByTagName("phoneNumber").item(0).getTextContent();
+                if (userPhoneNumber.equals(phoneNumber)) {
+                    double currentBalance = Double.parseDouble(usuarioElement.getElementsByTagName("saldo").item(0).getTextContent());
+                    double newBalance = currentBalance + amount;
+                    usuarioElement.getElementsByTagName("saldo").item(0).setTextContent(String.valueOf(newBalance));
 
-                        // Salvar as alterações de volta no arquivo XML
-                        TransformerFactory transformerFactory = TransformerFactory.newInstance();
-                        Transformer transformer = transformerFactory.newTransformer();
-                        transformer.setOutputProperty(OutputKeys.INDENT, "yes");
-                        DOMSource source = new DOMSource(doc);
-                        StreamResult result = new StreamResult(file);
-                        transformer.transform(source, result);
+                    // Salvar as alterações de volta no arquivo XML
+                    TransformerFactory transformerFactory = TransformerFactory.newInstance();
+                    Transformer transformer = transformerFactory.newTransformer();
+                    transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+                    DOMSource source = new DOMSource(doc);
+                    StreamResult result = new StreamResult(file);
+                    transformer.transform(source, result);
 
-                        JOptionPane.showMessageDialog(null, "Depósito bem-sucedido! Novo saldo: " + newBalance);
-                        return (int) newBalance;
-                    }
+                    JOptionPane.showMessageDialog(null, "Depósito bem-sucedido! Novo saldo: " + newBalance);
+                    return (int) newBalance;
                 }
-                JOptionPane.showMessageDialog(null, "Usuário não encontrado com o número de telefone especificado.");
-            } catch (Exception e) {
-                e.printStackTrace();
-                JOptionPane.showMessageDialog(null, "Erro ao depositar.");
             }
-            return -1; // Retorna -1 em caso de erro
+            JOptionPane.showMessageDialog(null, "Usuário não encontrado com o número de telefone especificado.");
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(null, "Erro ao depositar.");
         }
-
-        // Restante do código...
+        return -1; // Retorna -1 em caso de erro
     }
 
-
+    // Restante do código...
+}

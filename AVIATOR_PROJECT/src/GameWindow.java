@@ -1,7 +1,7 @@
 import javax.swing.JFrame;
 
 public class GameWindow {
-private JFrame jframe;
+    private JFrame jframe;
 
     public GameWindow (GamePanel gamePanel){
         jframe = new JFrame();
