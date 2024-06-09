@@ -40,14 +40,18 @@ public class GamePanel extends JPanel {
     private Timer timer;
 
     public GamePanel() {
-        // Carregar imagem de fundo
+        /**
+         * Carregamento da imagem de fundo
+         */
         try {
             backgroundImage = ImageIO.read(new File("C:\\Users\\user\\Desktop\\MOP\\TP3\\AVIATOR-PROJECT\\AVIATOR_PROJECT\\src\\res\\BackGround.jpg"));
         } catch (IOException e) {
             e.printStackTrace();
         }
 
-        // Configurar botão para a aposta
+        /**
+         * Configuracao botão para a aposta
+         */
         betButton = new JButton("Aposta");
         betButton.setBackground(Color.green);
         betButton.addActionListener(new ActionListener() {
@@ -74,7 +78,6 @@ public class GamePanel extends JPanel {
         });
 
 
-
         SaqueButton = new JButton("Saque");
         SaqueButton.setBackground(Color.red);
         SaqueButton.addActionListener(new ActionListener() {
@@ -86,7 +89,9 @@ public class GamePanel extends JPanel {
         });
 
 
-        // Configurar botão para a retirada
+        /**
+         * configuracao botão para a retirada
+         */
         withdrawButton = new JButton("Retirada");
         withdrawButton.setBackground(Color.red);
         withdrawButton.setEnabled(false);
@@ -110,23 +115,32 @@ public class GamePanel extends JPanel {
             }
         });
 
-        // Configurar campo de entrada de texto para a quantidade de aposta
+        /**
+         *Configuracao campo de entrada de texto para a quantidade de aposta
+         */
         betAmountField = new JTextField();
         betAmountField.setPreferredSize(new Dimension(100, 25));
 
-        // Configurar rótulo para o multiplicador
+
+        /**
+         * Configuracao rótulo para o multiplicador
+         */
         multiplierLabel = new JLabel("" + multiplier);
         multiplierLabel.setFont(new Font("Arial", Font.BOLD, 64)); // Tamanho aumentado para 64
         multiplierLabel.setHorizontalAlignment(JLabel.CENTER);
         multiplierLabel.setVerticalAlignment(JLabel.CENTER);
         multiplierLabel.setForeground(Color.green); // Cor alterada para verde
 
-        // Adicionar componentes ao painel
+        /**
+         * Adicionacao dos componentes ao painel
+         */
         setLayout(new BorderLayout());
         JPanel bottomPanel = new JPanel();
         bottomPanel.setLayout(new FlowLayout(FlowLayout.CENTER));
 
-        // Adição dos 2 botões e do espaço de aposta ao bottomPanel
+        /**
+         * Adição dos botões e do espaço de aposta ao bottomPanel
+         */
         bottomPanel.add(betAmountField);
         bottomPanel.add(betButton);
         bottomPanel.add(withdrawButton);
@@ -141,20 +155,30 @@ public class GamePanel extends JPanel {
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
 
-        // Verifica se a imagem foi carregada, e depois pinta com as dimensões da janela - GamePanel
+        /**
+         * Verifica se a imagem foi carregada, e depois pinta com as dimensões da janela - GamePanel
+         */
         if (backgroundImage != null) {
             g.drawImage(backgroundImage, 0, 0, getWidth(), getHeight(), this);
         }
 
-        // Desenhar saldo do usuário no canto superior direito
+        /**
+         * Desenhar saldo do usuário no canto superior direito
+         */
         g.setColor(Color.WHITE);
         g.setFont(new Font("Arial", Font.BOLD, 24));
         g.drawString("Saldo: $" + userBalance, getWidth() - 150, 50);
     }
 
+    /**
+     * metedo para inciar o multiplicador
+     */
     private void startMultiplierTimer() {
         Random rand = new Random();
-        float maxMultiplier = 1.0f + rand.nextFloat() * 9.0f; // Valor aleatório entre 1.0 e 10.0
+        /**
+         * geracao do valor aletorio limite
+         */
+        float maxMultiplier = 1.0f + rand.nextFloat() * 9.0f;
 
         timer = new Timer();
         timer.scheduleAtFixedRate(new TimerTask() {
@@ -172,21 +196,26 @@ public class GamePanel extends JPanel {
                         stopMultiplierTimer();
                         userBalance -= betAmount;
                         playSound("C:\\Users\\user\\Desktop\\MOP\\TP3\\AVIATOR-PROJECT\\AVIATOR_PROJECT\\src\\Audio\\vootwo.wav");
-                        updateUserBalanceInXML(userBalance); // Atualizar saldo no XML
+                        updateUserBalanceInXML(userBalance);
                         resetGame();
                     }
                 }
             }
-        }, 0, 500); // Aumentar o multiplicador a cada 500 milissegundos
+        }, 0, 500);
     }
 
+    /**
+     * metedo para atualizar o saldo do usuario
+     * @param newBalance, novo saldo a ser atribuido
+     */
     public void updateUserBalance(int newBalance) {
-//        this.userBalance = balance;
-
         this.userBalance = newBalance;
         repaint();
     }
 
+    /**
+     * metedo para parar o multiplicador
+     */
     private void stopMultiplierTimer() {
         if (timer != null) {
             timer.cancel();
@@ -194,16 +223,22 @@ public class GamePanel extends JPanel {
         }
     }
 
+    /**
+     * metedo para determinar se o utilizador perdeu ou ganhou
+     */
     private void determineResult() {
         stopMultiplierTimer();
         if (withdrawButtonPressed && betPlaced) {
             float winnings = betAmount * multiplier;
             userBalance += Math.round(winnings);
-            updateUserBalanceInXML(userBalance); // Atualizar saldo no XML
+            updateUserBalanceInXML(userBalance);
             resetGame();
         }
     }
 
+    /**
+     * meteodo que para reniciar o jogo
+     */
     private void resetGame() {
         betPlaced = false;
         withdrawButton.setEnabled(false);
@@ -215,9 +250,13 @@ public class GamePanel extends JPanel {
             public void run() {
                 betButton.setEnabled(true);
             }
-        }, 2000); // 2000 milissegundos = 2 segundos
+        }, 2000);
     }
 
+    /**
+     * metedo para tocar o som
+     * @param soundFile, diretorio onde se encontra o ficheiro que contem o som
+     */
     private void playSound(String soundFile) {
         try {
             File audioFile = new File(soundFile);
@@ -244,7 +283,9 @@ public class GamePanel extends JPanel {
                 if (userPhoneNumber.equals(String.valueOf(Usuario.getPhoneNumber()))) {
                     usuarioElement.getElementsByTagName("saldo").item(0).setTextContent(String.valueOf(newBalance));
 
-                    // Salvar as alterações de volta no arquivo XML
+                    /**
+                     * Salvar as alterações de volta no arquivo XML
+                     */
                     TransformerFactory transformerFactory = TransformerFactory.newInstance();
                     Transformer transformer = transformerFactory.newTransformer();
                     transformer.setOutputProperty(OutputKeys.INDENT, "yes");

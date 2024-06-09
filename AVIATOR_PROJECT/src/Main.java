@@ -11,7 +11,9 @@ public class Main {
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {
-                // Abrir o menu de login
+                /**
+                 * abertura do menu login
+                 */
                 LoginMenu loginMenu = new LoginMenu();
                 loginMenu.setVisible(true);
             }

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!ELEMENT usuarios (usuario+)>
+<!ELEMENT usuario (username, password, phoneNumber, saldo)>
+<!ELEMENT username (#PCDATA)>
+<!ELEMENT password (#PCDATA)>
+<!ELEMENT phoneNumber (#PCDATA)>
+<!ELEMENT saldo (#PCDATA)>
+
+
+
+
+
+
+
+
+
+
+

@@ -79,12 +79,8 @@ public class DepositWindow extends JFrame implements AccountOperations {
         cancelButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                dispose(); // Fecha a janela de depósito
+                dispose();
             }
         });
     }
-
-//    public static void main(String[] args) {
-//        SwingUtilities.invokeLater(() -> new DepositWindow(null)); // Passa null por enquanto
-//    }
 }

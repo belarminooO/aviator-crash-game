@@ -116,16 +116,10 @@ public class LoginMenu extends JFrame {
         });
     }
 
-    /**
-     * main
-     * @param args
-     */
-//    public static void main(String[] args) {
-//        SwingUtilities.invokeLater(() -> new LoginMenu());
-//    }
+
 
     /**
-     * metedo para fazer a valdiacao do login
+     * metedo destinado a validar o login do usuario
      *
      *
      * @param username, nome do usuario
@@ -160,10 +154,9 @@ public class LoginMenu extends JFrame {
 
     /**
      * metedo para abrir o Menu principal
-     * @param usuario
+     * @param usuario, objeto usuario
      */
     private void openMainMenu(Usuario usuario) {
-        // Abre o menu principal da aplicação e passa o usuário logado
         GamePanel gamePanel = new GamePanel();
         gamePanel.updateUserBalance((int) usuario.getSaldo());
         GameWindow gameWindow = new GameWindow(gamePanel);

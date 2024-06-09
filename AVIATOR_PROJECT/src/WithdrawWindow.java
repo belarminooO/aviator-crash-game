@@ -7,27 +7,30 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
-// WithdrawWindow class similar to DepositWindow
 public class WithdrawWindow extends JFrame implements AccountOperations {
     private JTextField phoneNumberField;
     private JTextField amountField;
     private GamePanel gamePanel;
 
     public WithdrawWindow(GamePanel gamePanel) {
+        /**
+         *criacao da janela, layout e labels.
+         */
         this.gamePanel = gamePanel;
         setTitle("Withdraw Menu");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(468, 555);
         setLocationRelativeTo(null);
 
+
         JPanel panel = new JPanel();
         panel.setLayout(new GridLayout(3, 2));
 
-        // Labels
+
         JLabel phoneNumberLabel = new JLabel("Phone Number:");
         JLabel amountLabel = new JLabel("Amount:");
 
-        // Text Fields
+
         phoneNumberField = new JTextField();
         amountField = new JTextField();
 
@@ -36,7 +39,9 @@ public class WithdrawWindow extends JFrame implements AccountOperations {
         panel.add(amountLabel);
         panel.add(amountField);
 
-        // Buttons
+        /**
+         * criacao dos botoes para o levantamento e cancelamento
+         */
         JButton withdrawButton = new JButton("Withdraw");
         withdrawButton.setBackground(Color.gray);
         JButton cancelButton = new JButton("Cancel");
@@ -48,6 +53,9 @@ public class WithdrawWindow extends JFrame implements AccountOperations {
         add(panel);
         setVisible(true);
 
+        /**
+         * operacoes a serem executadas caso o botao de sque seja premido
+         */
         withdrawButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -65,7 +73,9 @@ public class WithdrawWindow extends JFrame implements AccountOperations {
                 }
             }
         });
-
+        /**
+         * operacoes a serem executadas caso o botao "cancel" seja premido
+         */
         cancelButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -74,7 +84,4 @@ public class WithdrawWindow extends JFrame implements AccountOperations {
         });
     }
 
-//    public static void main(String[] args) {
-//        SwingUtilities.invokeLater(() -> new WithdrawWindow(null));
-//    }
 }

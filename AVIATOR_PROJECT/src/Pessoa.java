@@ -13,14 +13,26 @@ public abstract class Pessoa {
         this.phoneNumber = phoneNumber;
     }
 
+    /**
+     *
+     * @return, retorna o numero de telefone do usuario
+     */
     public static int getPhoneNumber() {
         return phoneNumber;
     }
 
+    /**
+     *
+     * @return, retorna a password do usuario
+     */
     public String getPassword() {
         return password;
     }
 
+    /**
+     *
+     * @return,retorna o nome do usuario
+     */
     public String getUsername() {
         return username;
     }

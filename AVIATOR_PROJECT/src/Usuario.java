@@ -19,14 +19,27 @@ public class Usuario extends Pessoa {
         this.saldo = saldo;
     }
 
+    /**
+     *
+     * @return, retorna o saldo do usuario
+     */
     public double getSaldo() {
         return saldo;
     }
 
+    /**
+     *
+     * @param saldo, define o saldo do usuario
+     */
     public void setSaldo(double saldo) {
         this.saldo = saldo;
     }
 
+    /**
+     *
+     * @param phoneNumber, numero do usuario ao qual queremos obter o saldo
+     * @return, retorna o saldo do mesmo
+     */
     public static double getSaldoFromXML(String phoneNumber) {
         try {
             File file = new File("usuarios.xml");
@@ -45,6 +58,6 @@ public class Usuario extends Pessoa {
             e.printStackTrace();
             JOptionPane.showMessageDialog(null, "Erro ao buscar saldo do XML.");
         }
-        return -1; // Retorna -1 em caso de erro
+        return -1;
     }
 }
