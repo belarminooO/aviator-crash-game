@@ -2,200 +2,66 @@
  * Author - Belarmino Sacate
  */
 
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.NodeList;
-
 import javax.swing.*;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.transform.OutputKeys;
-import javax.xml.transform.Transformer;
-import javax.xml.transform.TransformerFactory;
-import javax.xml.transform.dom.DOMSource;
-import javax.xml.transform.stream.StreamResult;
-import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.io.File;
 
-public class SignMenu extends JFrame implements AccountOperations{
+public class SignMenu extends JFrame {
+    private final JTextField usernameField = new JTextField();
+    private final JTextField phoneNumberField = new JTextField();
+    private final JPasswordField passwordField = new JPasswordField();
+    private final JPasswordField confirmPasswordField = new JPasswordField();
+    private final UsuarioXML usuarios;
 
-    public SignMenu() {
-        /**
-         * dimenoes da janela
-         */
+    public SignMenu(UsuarioXML usuarios) {
+        this.usuarios = usuarios;
+
         setTitle("Signin Menu");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(468, 555);
+        setSize(468, 460);
         setLocationRelativeTo(null);
 
-        JPanel panel = new JPanel();
-        panel.setLayout(new GridLayout(5, 2));
+        JPanel panel = Estilo.formulario(this, "NOVA CONTA", 5);
+        JButton registerButton = Estilo.botao("Register", Estilo.VERDE);
+        JButton cancelButton = Estilo.botao("Cancel", Estilo.CINZENTO);
 
-        JLabel nameLabel = new JLabel("Name:");
-        JLabel phoneLabel = new JLabel("Phone Number:");
-        JLabel passwordLabel = new JLabel("Password:");
-        JLabel confirmPasswordLabel = new JLabel("Confirm Password:");
-
-
-        JTextField usernameField = new JTextField();
-        JTextField phoneNumberField = new JTextField();
-        JPasswordField passwordField = new JPasswordField();
-        JPasswordField confirmPasswordField = new JPasswordField();
-
-        panel.add(nameLabel);
+        panel.add(Estilo.rotulo("Name:"));
         panel.add(usernameField);
-        panel.add(phoneLabel);
+        panel.add(Estilo.rotulo("Phone Number:"));
         panel.add(phoneNumberField);
-        panel.add(passwordLabel);
+        panel.add(Estilo.rotulo("Password:"));
         panel.add(passwordField);
-        panel.add(confirmPasswordLabel);
+        panel.add(Estilo.rotulo("Confirm Password:"));
         panel.add(confirmPasswordField);
-
-        JButton registerButton = new JButton("Register");
-        registerButton.setBackground(Color.gray);
-        JButton cancelButton = new JButton("Cancel");
-        cancelButton.setBackground(Color.gray);
-
         panel.add(registerButton);
         panel.add(cancelButton);
 
-        add(panel);
-        setVisible(true);
+        getRootPane().setDefaultButton(registerButton);
 
-        registerButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                String username = usernameField.getText();
-                String password = new String(passwordField.getPassword());
-                String confirmPassword = new String(confirmPasswordField.getPassword());
-                String phoneNumber = phoneNumberField.getText();
-
-
-                if (isValidLogin(username, password, phoneNumber, confirmPassword)) {
-                    Usuario usuario = new Usuario(username, password, phoneNumber, 0);
-                    salvarUsuarioEmXML(usuario);
-                    openMainMenu();
-                    dispose();
-                } else {
-                    JOptionPane.showMessageDialog(SignMenu.this, "Senhas não coincidem ou campos inválidos!");
-                    usernameField.setText("");
-                    passwordField.setText("");
-                    confirmPasswordField.setText("");
-                    phoneNumberField.setText("");
-                }
-
-            }
-        });
-
-        cancelButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                dispose();
-                LoginMenu LoginMenu = new LoginMenu();
-                LoginMenu.setVisible(true);
-            }
+        registerButton.addActionListener(e -> registar());
+        cancelButton.addActionListener(e -> {
+            dispose();
+            new LoginMenu(usuarios).setVisible(true);
         });
     }
 
+    private void registar() {
+        String username = usernameField.getText();
+        String phoneNumber = phoneNumberField.getText();
+        String password = new String(passwordField.getPassword());
 
-    private boolean isValidLogin(String username, String password, String phoneNumber, String confirmPassword) {
-        return !username.isEmpty() && !password.isEmpty() && !phoneNumber.isEmpty() && password.equals(confirmPassword);
-    }
+        if (!password.equals(new String(confirmPasswordField.getPassword()))) {
+            JOptionPane.showMessageDialog(this, "As senhas não coincidem.");
+            return;
+        }
 
-    private void openMainMenu() {
-        GamePanel gamePanel = new GamePanel();
-        GameWindow gameWindow = new GameWindow(gamePanel);
-    }
-
-    private void salvarUsuarioEmXML(Usuario usuario) {
         try {
-            File file = new File("usuarios.xml");
-            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
-            Document doc;
-
-            if (file.exists()) {
-                doc = dBuilder.parse(file);
-                doc.getDocumentElement().normalize();
-            } else {
-                doc = dBuilder.newDocument();
-                Element rootElement = doc.createElement("usuarios");
-                doc.appendChild(rootElement);
-            }
-
-            Element rootElement = doc.getDocumentElement();
-
-            Element usuarioElement = doc.createElement("usuario");
-
-            Element usernameElement = doc.createElement("username");
-            usernameElement.appendChild(doc.createTextNode(usuario.getUsername()));
-            usuarioElement.appendChild(usernameElement);
-
-            Element passwordElement = doc.createElement("password");
-            passwordElement.appendChild(doc.createTextNode(usuario.getPassword()));
-            usuarioElement.appendChild(passwordElement);
-
-            Element phoneNumberElement = doc.createElement("phoneNumber");
-            phoneNumberElement.appendChild(doc.createTextNode(String.valueOf(usuario.getPhoneNumber())));
-            usuarioElement.appendChild(phoneNumberElement);
-
-            Element saldoElement = doc.createElement("saldo");
-            saldoElement.appendChild(doc.createTextNode(String.valueOf(usuario.getSaldo())));
-            usuarioElement.appendChild(saldoElement);
-
-            rootElement.appendChild(usuarioElement);
-
-            TransformerFactory transformerFactory = TransformerFactory.newInstance();
-            Transformer transformer = transformerFactory.newTransformer();
-            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
-            DOMSource source = new DOMSource(doc);
-            StreamResult result = new StreamResult(file);
-            transformer.transform(source, result);
-
-            System.out.println("Usuário salvo em XML com sucesso.");
+            usuarios.registar(username, password, phoneNumber);
+            new GameWindow(new GamePanel(usuarios.login(username, password, phoneNumber), usuarios));
+            dispose();
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage()); // Os campos ficam preenchidos para corrigir
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(SignMenu.this, "Erro ao salvar usuário em XML.");
+            JOptionPane.showMessageDialog(this, "Erro ao salvar usuário em XML.");
         }
     }
-
-
-    public static int depositAmount(String phoneNumber, double amount) {
-        try {
-            File file = new File("usuarios.xml");
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder builder = factory.newDocumentBuilder();
-            Document doc = builder.parse(file);
-
-            NodeList nodeList = doc.getElementsByTagName("usuario");
-            for (int i = 0; i < nodeList.getLength(); i++) {
-                Element usuarioElement = (Element) nodeList.item(i);
-                String userPhoneNumber = usuarioElement.getElementsByTagName("phoneNumber").item(0).getTextContent();
-                if (userPhoneNumber.equals(phoneNumber)) {
-                    double currentBalance = Double.parseDouble(usuarioElement.getElementsByTagName("saldo").item(0).getTextContent());
-                    double newBalance = currentBalance + amount;
-                    usuarioElement.getElementsByTagName("saldo").item(0).setTextContent(String.valueOf(newBalance));
-
-
-                    TransformerFactory transformerFactory = TransformerFactory.newInstance();
-                    Transformer transformer = transformerFactory.newTransformer();
-                    transformer.setOutputProperty(OutputKeys.INDENT, "yes");
-                    DOMSource source = new DOMSource(doc);
-                    StreamResult result = new StreamResult(file);
-                    transformer.transform(source, result);
-
-                    JOptionPane.showMessageDialog(null, "Depósito bem-sucedido! Novo saldo: " + newBalance);
-                    return (int) newBalance;
-                }
-            }
-            JOptionPane.showMessageDialog(null, "Usuário não encontrado com o número de telefone especificado.");
-        } catch (Exception e) {
-            e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Erro ao depositar.");
-        }
-        return -1;
-    }
-
 }

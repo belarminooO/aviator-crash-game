@@ -2,85 +2,38 @@
  * Author - Belarmino Sacate
  */
 
-
-/**
- * importes para trabalhar com swing
- */
 import javax.swing.*;
-import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
-public class DepositWindow extends JFrame implements AccountOperations {
-
-    /**
-     * declaracao de variaveis
-     */
-    private JTextField phoneNumberField;
-    private JTextField amountField;
-    private GamePanel gamePanel;
+public class DepositWindow extends JFrame {
 
     public DepositWindow(GamePanel gamePanel) {
-        /**
-         *criacao da janela de deposito
-         */
-        this.gamePanel = gamePanel;
         setTitle("Deposit Menu");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(468, 555);
-        setLocationRelativeTo(null);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE); // Fecha so esta janela, o jogo continua
+        setSize(420, 260);
+        setLocationRelativeTo(gamePanel);
 
-        JPanel panel = new JPanel();
-        panel.setLayout(new GridLayout(3, 2));
+        JPanel panel = Estilo.formulario(this, "DEPÓSITO", 2);
+        JTextField amountField = new JTextField();
+        JButton confirmButton = Estilo.botao("Deposit", Estilo.VERDE);
+        JButton cancelButton = Estilo.botao("Cancel", Estilo.CINZENTO);
 
-        // Labels
-        JLabel phoneNumberLabel = new JLabel("Phone Number:");
-        JLabel amountLabel = new JLabel("Amount:");
-
-        // Text Fields
-        phoneNumberField = new JTextField();
-        amountField = new JTextField();
-
-        panel.add(phoneNumberLabel);
-        panel.add(phoneNumberField);
-        panel.add(amountLabel);
+        panel.add(Estilo.rotulo("Amount:"));
         panel.add(amountField);
-
-        // Buttons
-        JButton depositButton = new JButton("Deposit");
-        depositButton.setBackground(Color.gray);
-        JButton cancelButton = new JButton("Cancel");
-        cancelButton.setBackground(Color.gray);
-
-        panel.add(depositButton);
+        panel.add(confirmButton);
         panel.add(cancelButton);
 
-        add(panel);
-        setVisible(true);
+        getRootPane().setDefaultButton(confirmButton);
 
-        depositButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                String phoneNumber = phoneNumberField.getText();
-                double amount;
-
-                try {
-                    amount = Double.parseDouble(amountField.getText());
-
-                    int newBalance = SignMenu.depositAmount(phoneNumber, amount);
-                    gamePanel.updateUserBalance(newBalance);
-                    dispose();
-                } catch (NumberFormatException ex) {
-                    JOptionPane.showMessageDialog(DepositWindow.this, "Por favor, insira um valor válido.");
-                }
-            }
-        });
-
-        cancelButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
+        confirmButton.addActionListener(e -> {
+            try {
+                gamePanel.depositar(Double.parseDouble(amountField.getText().trim().replace(',', '.')));
                 dispose();
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(this, "Por favor, insira um valor válido.");
+            } catch (IllegalArgumentException ex) {
+                JOptionPane.showMessageDialog(this, ex.getMessage());
             }
         });
+        cancelButton.addActionListener(e -> dispose());
     }
 }

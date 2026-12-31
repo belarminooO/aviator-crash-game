@@ -3,162 +3,63 @@
  */
 
 import javax.swing.*;
-import org.w3c.dom.*;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.io.File;
 
 public class LoginMenu extends JFrame {
 
     /**
      * Declaracao das variaveis
      */
-    private JTextField usernameField;
-    private JPasswordField passwordField;
-    private JTextField phoneNumberField;
+    private final JTextField usernameField = new JTextField();
+    private final JPasswordField passwordField = new JPasswordField();
+    private final JTextField phoneNumberField = new JTextField();
+    private final UsuarioXML usuarios;
 
-    public LoginMenu() {
-
-        /**
-         * criacao da janela
-         */
+    public LoginMenu(UsuarioXML usuarios) {
+        this.usuarios = usuarios;
 
         setTitle("Login Menu");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(468, 555);
+        setSize(468, 400);
         setLocationRelativeTo(null);
 
-        JPanel panel = new JPanel();
-        panel.setLayout(new GridLayout(4, 2));
+        JPanel panel = Estilo.formulario(this, "AVIATOR", 4);
+        JButton loginButton = Estilo.botao("Login", Estilo.VERDE);
+        JButton signinButton = Estilo.botao("Sign In", Estilo.CINZENTO);
 
-        /**
-         * criacao dos rotulos
-         */
-        JLabel usernameLabel = new JLabel("Name:");
-        JLabel phoneNumberLabel = new JLabel("Phone Number:");
-        JLabel passwordLabel = new JLabel("Password:");
-
-        /**
-         * cricao dos campos de insercao de texto
-         */
-        usernameField = new JTextField();
-        phoneNumberField = new JTextField();
-        passwordField = new JPasswordField();
-
-        /**
-         * adicao dos campos e rotulos a janela de login
-         */
-        panel.add(usernameLabel);
+        panel.add(Estilo.rotulo("Name:"));
         panel.add(usernameField);
-        panel.add(phoneNumberLabel);
+        panel.add(Estilo.rotulo("Phone Number:"));
         panel.add(phoneNumberField);
-        panel.add(passwordLabel);
+        panel.add(Estilo.rotulo("Password:"));
         panel.add(passwordField);
-
-        /**
-         * cricao do botoes login e Sign in
-         */
-        JButton loginButton = new JButton("Login");
-        loginButton.setBackground(Color.gray);
-        JButton signinButton = new JButton("Sign In");
-        signinButton.setBackground(Color.gray);
-
-        /**
-         * adicao dos botoes criados ao painel
-         */
         panel.add(loginButton);
         panel.add(signinButton);
-        add(panel);
-        setVisible(true);
 
+        getRootPane().setDefaultButton(loginButton); // Enter faz login
 
-        /**
-         * Acoes que o botao Login ira efectuar caso seja premido
-         */
-        loginButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                String username = usernameField.getText();
-                String password = new String(passwordField.getPassword());
-                String phoneNumber = phoneNumberField.getText();
-
-                if (isValidLogin(username, password, phoneNumber)) {
-                    double saldo = Usuario.getSaldoFromXML(phoneNumber);
-                    if (saldo >= 0) {
-                        Usuario usuario = new Usuario(username, password, phoneNumber, saldo);
-                        openMainMenu(usuario);
-                        dispose();
-                    } else {
-                        JOptionPane.showMessageDialog(LoginMenu.this, "Erro ao buscar saldo do usuário.");
-                    }
-                } else {
-                    JOptionPane.showMessageDialog(LoginMenu.this, "Conta não existente");
-                    usernameField.setText("");
-                    passwordField.setText("");
-                    phoneNumberField.setText("");
-                }
-            }
-        });
-
-        /**
-         * Acoes que o botao Sign in ira efectuar caso seja premido
-         */
-        signinButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                dispose(); // Fecha a janela de login
-                SignMenu signMenu = new SignMenu();
-                signMenu.setVisible(true);
-            }
+        loginButton.addActionListener(e -> login());
+        signinButton.addActionListener(e -> {
+            dispose(); // Fecha a janela de login
+            new SignMenu(usuarios).setVisible(true);
         });
     }
 
-
-
-    /**
-     * metedo destinado a validar o login do usuario
-     *
-     *
-     * @param username, nome do usuario
-     * @param password, senha do usuario
-     * @param phoneNumber, numero de telefone do Usuario
-     * @return,
-     */
-    private boolean isValidLogin(String username, String password, String phoneNumber) {
+    private void login() {
         try {
-            File file = new File("usuarios.xml");
-            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
-            Document doc = dBuilder.parse(file);
-            doc.getDocumentElement().normalize();
-            NodeList nodeList = doc.getElementsByTagName("usuario");
-            for (int i = 0; i < nodeList.getLength(); i++) {
-                Element usuarioElement = (Element) nodeList.item(i);
-                String storedUsername = usuarioElement.getElementsByTagName("username").item(0).getTextContent();
-                String storedPassword = usuarioElement.getElementsByTagName("password").item(0).getTextContent();
-                String storedPhoneNumber = usuarioElement.getElementsByTagName("phoneNumber").item(0).getTextContent();
-                if (storedUsername.equals(username) && storedPassword.equals(password) && storedPhoneNumber.equals(phoneNumber)) {
-                    return true;
-                }
+            Usuario usuario = usuarios.login(usernameField.getText(),
+                    new String(passwordField.getPassword()), phoneNumberField.getText());
+
+            if (usuario == null) {
+                JOptionPane.showMessageDialog(this, "Dados errados ou conta não existente.");
+                passwordField.setText("");
+                return;
             }
+
+            new GameWindow(new GamePanel(usuario, usuarios));
+            dispose();
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(LoginMenu.this, "Erro ao verificar login.");
+            JOptionPane.showMessageDialog(this, "Erro ao verificar login.");
         }
-        return false;
-    }
-
-
-    /**
-     * metedo para abrir o Menu principal
-     * @param usuario, objeto usuario
-     */
-    private void openMainMenu(Usuario usuario) {
-        GamePanel gamePanel = new GamePanel();
-        gamePanel.updateUserBalance((int) usuario.getSaldo());
-        GameWindow gameWindow = new GameWindow(gamePanel);
     }
 }

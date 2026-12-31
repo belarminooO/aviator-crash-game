@@ -3,13 +3,11 @@
  */
 
 public abstract class Pessoa {
-    private static int phoneNumber;
-    private String username;
-    private String password;
+    private final String phoneNumber;
+    private final String username;
 
-    public Pessoa(String username, String password, int phoneNumber) {
+    public Pessoa(String username, String phoneNumber) {
         this.username = username;
-        this.password = password;
         this.phoneNumber = phoneNumber;
     }
 
@@ -17,16 +15,8 @@ public abstract class Pessoa {
      *
      * @return, retorna o numero de telefone do usuario
      */
-    public static int getPhoneNumber() {
+    public String getPhoneNumber() {
         return phoneNumber;
-    }
-
-    /**
-     *
-     * @return, retorna a password do usuario
-     */
-    public String getPassword() {
-        return password;
     }
 
     /**
