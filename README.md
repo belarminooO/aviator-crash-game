@@ -59,9 +59,6 @@ Behind the interface, the project practises the main subjects of the course: inh
   <a href="preview/demo.mp4">Click here to watch/download the video demo »</a>
 </div>
 
-> [!NOTE]
-> All money is virtual: there are no payments of any kind. The interface is in Portuguese. The project was revised after the course to fix the balance rules, protect the passwords and add tests.
-
 ### Built With
 
 * ![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
