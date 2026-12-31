@@ -47,22 +47,20 @@
 <!-- ABOUT THE PROJECT -->
 ## About The Project
 
+**Aviator** is a desktop game inspired by the popular "crash" games. A plane takes off and a multiplier rises with it. The player decides when to leave: withdrawing in time multiplies the bet, but waiting too long loses everything, because the plane can fly away at any moment.
+
+The project was developed from scratch in **2024** for the *Modelling and Programming (Modelação e Programação)* course at **[ISEL (Instituto Superior de Engenharia de Lisboa)](https://www.isel.pt/)**. It is a complete application and not only a game window: players register, log in, deposit a virtual amount and find the same balance when they come back.
+
+Behind the interface, the project practises the main subjects of the course: inheritance and interfaces, events, timers, sound, custom drawing and XML files. The rules of a round are separated from the windows, so they can be tested without opening the game.
+
 <div align="center">
-  <a href="preview/demo.mp4"><img src="preview/demo.gif" alt="Aviator gameplay" width="800"></a>
+  <a href="preview/demo.mp4"><img src="preview/demo.webp" alt="Aviator: registration, login and three rounds" width="800"></a>
   <br>
   <a href="preview/demo.mp4">Click here to watch/download the video demo »</a>
 </div>
 
-This repository contains **Aviator**, an academic project developed from scratch in **2024** for the *Modelling and Programming (Modelação e Programação)* course at **[ISEL (Instituto Superior de Engenharia de Lisboa)](https://www.isel.pt/)**.
-
-The primary goal of this project is to practise object-oriented programming, graphical interfaces, events and XML persistence. All money is virtual: there are no payments of any kind.
-
 > [!NOTE]
-> The interface is in Portuguese. The project was revised after the course to fix the balance rules, protect the passwords and add tests.
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
----
+> All money is virtual: there are no payments of any kind. The interface is in Portuguese. The project was revised after the course to fix the balance rules, protect the passwords and add tests.
 
 ### Built With
 
@@ -75,31 +73,43 @@ The primary goal of this project is to practise object-oriented programming, gra
 
 ### Features & Key Highlights
 
-**Game Round:** the multiplier rises until the plane flies away. Withdraw in time to win, or lose the bet.
+**Game Round:** the multiplier starts at 1.0x and rises 0.1 every half second, until a random limit that the player cannot see.
+
+<div align="center">
+  <img src="preview/game.png" alt="Round in progress: the bet has already left the balance" width="800">
+  <br>
+  <em>Round in progress: the bet has already left the balance</em>
+</div>
+
+**Win or Lose:** pressing **Retirada** in time pays the bet times the multiplier. If the plane flies away first, the bet is lost.
 
 <div align="center">
   <table>
     <tr>
-      <td align="center"><img src="preview/game.png" alt="Round in progress" width="390"><br><em>Round in progress</em></td>
+      <td align="center"><img src="preview/win.png" alt="Withdrawal in time" width="390"><br><em>Withdrawal in time</em></td>
       <td align="center"><img src="preview/crashed.png" alt="The plane flew away" width="390"><br><em>The plane flew away</em></td>
     </tr>
   </table>
 </div>
 
-**Accounts:** registration, login, deposits and withdrawals of virtual money.
+**Round History:** the last eight multipliers stay at the top of the window, green from 2x and red below it.
+
+**Accounts:** registration and login with name, phone number and password, and virtual deposits and withdrawals.
 
 <div align="center">
   <table>
     <tr>
-      <td align="center"><img src="preview/login.png" alt="Login" width="340"><br><em>Login</em></td>
-      <td align="center"><img src="preview/register.png" alt="Registration" width="340"><br><em>Registration</em></td>
+      <td align="center"><img src="preview/login.png" alt="Login" width="390"><br><em>Login</em></td>
+      <td align="center"><img src="preview/register.png" alt="Registration" width="390"><br><em>Registration</em></td>
     </tr>
   </table>
 </div>
 
-**Protected Passwords:** only a salted PBKDF2 hash is written to the XML file.
+**Protected Passwords:** only a salted PBKDF2 hash, with 120,000 iterations, is written to the XML file.
 
-**Validated Operations:** negative amounts, overdrafts and duplicate phone numbers are rejected.
+**Validated Operations:** negative amounts, bets above the balance and duplicate phone numbers are rejected with a clear message.
+
+**Sound and Style:** sound effects follow the round, and all windows share the same colours, buttons and fonts.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -130,6 +140,19 @@ classDiagram
 
 The rules of a round are in `Ronda` and the storage is in `UsuarioXML`. The windows only show the state and send the actions.
 
+### Life of a Round
+
+```mermaid
+flowchart LR
+    A[Bet leaves the balance] --> B[Multiplier rises 0.1]
+    B --> C{Limit reached?}
+    C -- yes --> L[Bet is lost]
+    C -- no --> D{Player withdraws?}
+    D -- no --> B
+    D -- yes --> W[Bet x multiplier is paid]
+    W --> S[(XML file)]
+```
+
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ---
@@ -140,6 +163,8 @@ The rules of a round are in `Ronda` and the storage is in `UsuarioXML`. The wind
 * **One source of truth:** the bet leaves the balance once, when the round starts.
 * **Separate rules and windows:** the game logic can be tested without opening the interface.
 * **Swing threads:** the interface is updated with a Swing `Timer`, on the correct thread.
+* **Object-oriented design:** a user is a person who can also move money, so the class extends `Pessoa` and implements `AccountOperations`.
+* **Fair randomness:** the limit is chosen when the round starts. The button can never change the result.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
