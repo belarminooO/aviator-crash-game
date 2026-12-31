@@ -10,9 +10,9 @@
     <a href="#about-the-project"><strong>Explore the Documentation »</strong></a>
     <br />
     <br />
-    <a href="https://github.com/belarminooO/AVIATOR_PROJECT/issues">Report Bug</a>
+    <a href="https://github.com/belarminooO/aviator-crash-game/issues">Report Bug</a>
     ·
-    <a href="https://github.com/belarminooO/AVIATOR_PROJECT/issues">Request Feature</a>
+    <a href="https://github.com/belarminooO/aviator-crash-game/issues">Request Feature</a>
   </p>
 </div>
 
@@ -156,8 +156,8 @@ The rules of a round are in `Ronda` and the storage is in `UsuarioXML`. The wind
 
 1. Clone the repository
    ```bash
-   git clone https://github.com/belarminooO/AVIATOR_PROJECT.git
-   cd AVIATOR_PROJECT
+   git clone https://github.com/belarminooO/aviator-crash-game.git
+   cd aviator-crash-game
    ```
 2. Start the game
    ```bash
@@ -190,7 +190,7 @@ The rules of a round are in `Ronda` and the storage is in `UsuarioXML`. The wind
 
 Belarmino Sacate - [LinkedIn Profile](https://www.linkedin.com/in/belarmino-sacate-1b830037b/) - [GitHub Profile](https://github.com/belarminooO)
 
-Project Link: [https://github.com/belarminooO/AVIATOR_PROJECT](https://github.com/belarminooO/AVIATOR_PROJECT)
+Project Link: [https://github.com/belarminooO/aviator-crash-game](https://github.com/belarminooO/aviator-crash-game)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
