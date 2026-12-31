@@ -29,3 +29,7 @@ bin/
 .DS_Store
 ### Dados locais ###
 usuarios.xml
+
+.idea/
+*.iml
+.DS_Store
