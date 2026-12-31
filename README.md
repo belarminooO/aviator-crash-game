@@ -27,7 +27,13 @@
         <li><a href="#features--key-highlights">Features & Key Highlights</a></li>
       </ul>
     </li>
-    <li><a href="#architecture">Architecture</a></li>
+    <li><a href="#class-diagram">Class Diagram</a></li>
+    <li>
+      <a href="#how-it-works">How It Works</a>
+      <ul>
+        <li><a href="#life-of-a-round">Life of a Round</a></li>
+      </ul>
+    </li>
     <li><a href="#lessons-learned">Lessons Learned</a></li>
     <li>
       <a href="#getting-started">Getting Started</a>
@@ -112,8 +118,8 @@ Behind the interface, the project practises the main subjects of the course: inh
 
 ---
 
-<!-- ARCHITECTURE -->
-## Architecture
+<!-- CLASS DIAGRAM -->
+## Class Diagram
 
 ```mermaid
 classDiagram
@@ -136,6 +142,13 @@ classDiagram
 ```
 
 The rules of a round are in `Ronda` and the storage is in `UsuarioXML`. The windows only show the state and send the actions.
+
+<p align="right">(<a href="#readme-top">back to top</a>)</p>
+
+---
+
+<!-- HOW IT WORKS -->
+## How It Works
 
 ### Life of a Round
 
